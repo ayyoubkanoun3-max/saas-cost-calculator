@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SaaS Stack Cost &amp; Annual Savings Calculator</title>
+  <meta name="description" content="Estimate your team's monthly vs. annual SaaS spend, compare recommended lower-cost alternatives, and calculate annual software savings instantly.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-copy">
+        <a href="#top" class="brand" id="top" aria-label="SaaS Cost Calculator Home">
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" opacity="0.1"/>
+            <path d="M7.5 15.5V11.5M12 15.5V8.5M16.5 15.5V10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>StackLedger</span>
+        </a>
+        <h1 id="page-title">SaaS Stack Cost &amp; Annual Savings Calculator</h1>
+        <p class="subtitle" id="page-subtitle">Compare monthly vs. annual billing across your team's software stack and spot high-impact switches.</p>
+      </div>
+      <div class="header-meta" id="header-meta" hidden>
+        <span class="meta-pill" id="meta-currency">USD estimates</span>
+        <span class="meta-pill" id="meta-updated"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content" id="main-content">
+    <!-- Loading state -->
+    <section class="state-card" id="loading-state" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="state-title">Loading tool catalog and sample pricing&hellip;</p>
+      <p class="state-copy">Fetching <code>data.json</code> to build the calculator.</p>
+    </section>
+
+    <!-- Fallback error state if data.json fails to load -->
+    <section class="state-card state-error" id="error-state" role="alert" hidden>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.75"/>
+        <path d="M12 8v4.5M12 16h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+      </svg>
+      <h2 class="state-title">Unable to load pricing data</h2>
+      <p class="state-copy" id="error-message">We couldn't fetch <code>data.json</code>. Please check your connection or verify that the file is present and valid JSON.</p>
+      <p class="state-hint">Opening this file directly from disk (<code>file://</code>) blocks <code>fetch()</code> in most browsers. Serve this folder with a local server such as <code>python3 -m http.server 8000</code> and try again.</p>
+      <button type="button" class="btn btn-primary" id="retry-load-btn">Retry loading data</button>
+    </section>
+
+    <!-- Calculator application -->
+    <div id="calculator-app" hidden>
+      <!-- Top Controls Bar -->
+      <section class="controls-card" aria-label="Team and billing settings">
+        <div class="controls-grid">
+          <div class="control-group team-control">
+            <label for="team-size-input" class="control-label">Team size (seats)</label>
+            <div class="stepper-row">
+              <div class="stepper">
+                <button type="button" class="stepper-btn" id="team-dec-btn" aria-label="Decrease team size">&minus;</button>
+                <input
+                  type="number"
+                  id="team-size-input"
+                  class="number-input"
+                  value="10"
+                  min="1"
+                  max="10000"
+                  step="1"
+                  inputmode="numeric"
+                  aria-describedby="team-size-error"
+                >
+                <button type="button" class="stepper-btn" id="team-inc-btn" aria-label="Increase team size">+</button>
+              </div>
+              <div class="chip-row" role="group" aria-label="Quick team sizes">
+                <button type="button" class="chip" data-team-preset="5">5</button>
+                <button type="button" class="chip is-active" data-team-preset="10">10</button>
+                <button type="button" class="chip" data-team-preset="25">25</button>
+                <button type="button" class="chip" data-team-preset="50">50</button>
+              </div>
+            </div>
+            <p class="input-feedback" id="team-size-error" role="status" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label" id="billing-toggle-label">Display billing cycle</span>
+            <div class="segmented-control" role="radiogroup" aria-labelledby="billing-toggle-label">
+              <button type="button" class="segmented-btn is-active" id="billing-annual-btn" role="radio" aria-checked="true" data-billing="annual">
+                Annual billing
+              </button>
+              <button type="button" class="segmented-btn" id="billing-monthly-btn" role="radio" aria-checked="false" data-billing="monthly">
+                Monthly billing
+              </button>
+            </div>
+            <p class="control-hint">Both totals are compared side by side in the summary.</p>
+          </div>
+
+          <div class="control-group presets-control">
+            <span class="control-label">Quick stack presets</span>
+            <div class="chip-row" id="preset-buttons" role="group" aria-label="Stack presets"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main two-column workspace -->
+      <div class="workspace-grid">
+        <!-- Left column: tool catalog & filters -->
+        <section class="catalog-column" aria-label="Software tool selection">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <label for="tool-search-input" class="sr-only">Search tools or features</label>
+              <input
+                type="search"
+                id="tool-search-input"
+                class="search-input"
+                placeholder="Search tools, plans, or features&hellip;"
+                autocomplete="off"
+              >
+            </div>
+            <div class="toolbar-actions">
+              <span class="selected-counter" id="selected-counter">0 selected</span>
+              <button type="button" class="btn-link" id="clear-all-btn">Clear all</button>
+            </div>
+          </div>
+
+          <div class="category-pills" id="category-filters" role="tablist" aria-label="Filter by category"></div>
+
+          <div id="catalog-groups" class="catalog-groups"></div>
+
+          <div class="empty-search" id="empty-search" hidden>
+            <p>No tools match your current search or filter.</p>
+            <button type="button" class="btn btn-secondary" id="reset-filters-btn">Show all tools</button>
+          </div>
+
+          <!-- Recommended Alternatives section -->
+          <section class="recommendations-section" id="recommendations-section" aria-labelledby="recommendations-heading">
+            <div class="section-header-row">
+              <div>
+                <h2 id="recommendations-heading">Recommended lower-cost alternatives</h2>
+                <p class="section-copy" id="recommendations-subcopy">Switches tailored to your selected tools and team size.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="apply-all-swaps-btn" hidden>
+                Swap all in calculator
+              </button>
+            </div>
+            <div class="recommendations-grid" id="recommendations-grid"></div>
+          </section>
+        </section>
+
+        <!-- Right column: sticky summary panel -->
+        <aside class="summary-column" id="summary-panel" aria-label="Cost and savings summary">
+          <div class="summary-card">
+            <div class="summary-top">
+              <p class="summary-eyebrow">Potential annual savings</p>
+              <p class="summary-hero" id="summary-total-savings">$0</p>
+              <p class="summary-hero-note" id="summary-savings-note">Select tools to estimate savings.</p>
+            </div>
+
+            <div class="comparison-list" aria-label="Billing comparison">
+              <div class="comparison-row" id="comp-monthly-row">
+                <div class="comparison-head">
+                  <span class="comparison-label">Monthly billing (12 mo)</span>
+                  <span class="comparison-value" id="summary-monthly-annualized">$0</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill bar-monthly" id="bar-monthly"></div>
+                </div>
+                <p class="comparison-sub" id="summary-monthly-per-mo">$0 / month</p>
+              </div>
+
+              <div class="comparison-row" id="comp-annual-row">
+                <div class="comparison-head">
+                  <span class="comparison-label">Annual billing (12 mo)</span>
+                  <span class="comparison-value" id="summary-annual-total">$0</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill bar-annual" id="bar-annual"></div>
+                </div>
+                <p class="comparison-sub">
+                  <span id="summary-annual-per-mo">$0 / month</span>
+                  <span class="savings-inline" id="summary-billing-savings-badge" hidden></span>
+                </p>
+              </div>
+
+              <div class="comparison-row" id="comp-optimized-row" hidden>
+                <div class="comparison-head">
+                  <span class="comparison-label">Optimized annual stack</span>
+                  <span class="comparison-value is-accent" id="summary-optimized-total">$0</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill bar-optimized" id="bar-optimized"></div>
+                </div>
+                <p class="comparison-sub">
+                  <span id="summary-optimized-per-mo">$0 / month</span>
+                  <span class="savings-inline is-strong" id="summary-swap-savings-badge"></span>
+                </p>
+              </div>
+            </div>
+
+            <div class="summary-breakdown-grid">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Billing switch savings</span>
+                <span class="mini-stat-value" id="stat-billing-savings">$0</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Alternative swap savings</span>
+                <span class="mini-stat-value" id="stat-swap-savings">$0</span>
+              </div>
+            </div>
+
+            <details class="itemized-details" id="itemized-details">
+              <summary class="itemized-summary">
+                <span>View itemized breakdown</span>
+                <span class="itemized-count" id="itemized-count">0 tools</span>
+              </summary>
+              <div class="itemized-list" id="itemized-list"></div>
+            </details>
+
+            <div class="summary-actions">
+              <button type="button" class="btn btn-primary" id="copy-summary-btn">Copy summary</button>
+              <button type="button" class="btn btn-secondary" id="reset-default-btn">Reset</button>
+            </div>
+            <p class="action-feedback" id="action-feedback" role="status" aria-live="polite" hidden></p>
+
+            <p class="summary-disclaimer" id="pricing-note">
+              Sample pricing estimates for planning only. Verify current rates with each vendor.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Compact mobile sticky bar -->
+  <div class="mobile-dock" id="mobile-dock" hidden aria-label="Quick summary">
+    <div class="mobile-dock-metrics">
+      <span class="mobile-dock-label" id="mobile-dock-label">Annual total</span>
+      <span class="mobile-dock-value" id="mobile-dock-value">$0</span>
+    </div>
+    <div class="mobile-dock-right">
+      <span class="mobile-dock-savings" id="mobile-dock-savings">Save $0/yr</span>
+      <a href="#summary-panel" class="btn btn-primary btn-sm">Summary</a>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="disclosure-text" id="affiliate-disclosure">
+        <strong>Affiliate disclosure:</strong> Some external recommendation links are placeholder affiliate links. We may earn a commission if you sign up through them, at no additional cost to you. Pricing calculations use sample figures stored in <code>data.json</code> and are unaffected by partnerships.
+      </p>
+      <p class="footer-note">Built as a fast, zero-dependency static calculator.</p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

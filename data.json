@@ -1,0 +1,643 @@
+{
+  "meta": {
+    "title": "SaaS Stack Cost & Annual Savings Calculator",
+    "subtitle": "Compare monthly vs. annual billing across your team's software stack and spot high-impact switches.",
+    "currency": "USD",
+    "currencySymbol": "$",
+    "lastUpdated": "December 2026",
+    "pricingNote": "All prices are sample estimates for planning. Confirm current tiers and seat minimums directly with each vendor.",
+    "affiliateDisclosure": "Some recommendation links on this page are placeholder affiliate links. We may earn a commission if you sign up through them, at no additional cost to you. Estimates do not influence our calculations."
+  },
+  "presets": [
+    {
+      "id": "lean-startup",
+      "label": "Lean Startup",
+      "teamSize": 5,
+      "toolIds": [
+        "slack-pro",
+        "clickup-unlimited",
+        "notion-plus",
+        "figma-pro",
+        "bitwarden-teams",
+        "plausible-business"
+      ]
+    },
+    {
+      "id": "product-team",
+      "label": "Product Team",
+      "teamSize": 15,
+      "toolIds": [
+        "slack-pro",
+        "zoom-pro",
+        "asana-starter",
+        "hubspot-starter",
+        "notion-plus",
+        "figma-pro",
+        "1password-business",
+        "mixpanel-growth"
+      ]
+    },
+    {
+      "id": "growing-org",
+      "label": "Growing Org",
+      "teamSize": 40,
+      "toolIds": [
+        "slack-pro",
+        "zoom-pro",
+        "monday-standard",
+        "salesforce-starter",
+        "dropbox-standard",
+        "figma-pro",
+        "miro-starter",
+        "1password-business",
+        "mixpanel-growth"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "communication",
+      "name": "Communication & Meetings",
+      "description": "Team chat, video calls, and async updates"
+    },
+    {
+      "id": "project-management",
+      "name": "Project Management",
+      "description": "Task tracking, sprints, and roadmaps"
+    },
+    {
+      "id": "crm",
+      "name": "CRM & Sales",
+      "description": "Pipelines, contact management, and outreach"
+    },
+    {
+      "id": "docs-storage",
+      "name": "Docs, Wiki & Storage",
+      "description": "Knowledge bases, notes, and cloud files"
+    },
+    {
+      "id": "design",
+      "name": "Design & Whiteboarding",
+      "description": "UI design systems and collaborative boards"
+    },
+    {
+      "id": "security-analytics",
+      "name": "Security & Analytics",
+      "description": "Password vaults and product web analytics"
+    }
+  ],
+  "tools": [
+    {
+      "id": "slack-pro",
+      "category": "communication",
+      "name": "Slack",
+      "planName": "Pro",
+      "billingType": "per_seat",
+      "monthlyPrice": 8.75,
+      "annualMonthlyPrice": 7.25,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": true,
+      "isRecommended": false,
+      "summary": "Channels, voice huddles, and deep third-party app integrations.",
+      "features": [
+        "Unlimited message history",
+        "Group huddles & screen sharing",
+        "App & workflow automations"
+      ],
+      "affiliateUrl": "https://example.com/partner/slack-pro",
+      "alternativeId": "zoho-cliq",
+      "alternativeReason": "Covers channels, calls, and integrations at less than half the per-seat cost."
+    },
+    {
+      "id": "zoom-pro",
+      "category": "communication",
+      "name": "Zoom",
+      "planName": "Pro",
+      "billingType": "per_seat",
+      "monthlyPrice": 15.99,
+      "annualMonthlyPrice": 13.33,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": true,
+      "isRecommended": false,
+      "summary": "Reliable HD video meetings with cloud recording and transcripts.",
+      "features": [
+        "Meetings up to 30 hours",
+        "Cloud recording storage",
+        "Calendar & scheduling sync"
+      ],
+      "affiliateUrl": "https://example.com/partner/zoom-pro",
+      "alternativeId": "zoho-meeting",
+      "alternativeReason": "Provides browser-based video calls and recordings at a significantly lower seat rate."
+    },
+    {
+      "id": "zoho-cliq",
+      "category": "communication",
+      "name": "Zoho Cliq",
+      "planName": "Standard",
+      "billingType": "per_seat",
+      "monthlyPrice": 3.5,
+      "annualMonthlyPrice": 2.5,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Lightweight business chat with searchable history, calls, and bots.",
+      "features": [
+        "Unlimited searchable messages",
+        "Built-in audio & video calls",
+        "Custom bots & webhooks"
+      ],
+      "affiliateUrl": "https://example.com/partner/zoho-cliq",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "zoho-meeting",
+      "category": "communication",
+      "name": "Zoho Meeting",
+      "planName": "Standard",
+      "billingType": "per_seat",
+      "monthlyPrice": 4.0,
+      "annualMonthlyPrice": 3.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Simple video conferencing and screen sharing without bloated add-ons.",
+      "features": [
+        "No downloads required for guests",
+        "Meeting recording & transcripts",
+        "Encrypted calls & host controls"
+      ],
+      "affiliateUrl": "https://example.com/partner/zoho-meeting",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "asana-starter",
+      "category": "project-management",
+      "name": "Asana",
+      "planName": "Starter",
+      "billingType": "per_seat",
+      "monthlyPrice": 13.49,
+      "annualMonthlyPrice": 10.99,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": true,
+      "isRecommended": false,
+      "summary": "Structured timelines, project rules, and cross-team task tracking.",
+      "features": [
+        "Timeline & Gantt views",
+        "Workflow builder & rules",
+        "Project status dashboards"
+      ],
+      "affiliateUrl": "https://example.com/partner/asana-starter",
+      "alternativeId": "clickup-unlimited",
+      "alternativeReason": "Combines docs, boards, goals, and Gantt views at a lower annual seat price."
+    },
+    {
+      "id": "monday-standard",
+      "category": "project-management",
+      "name": "monday.com",
+      "planName": "Standard",
+      "billingType": "per_seat",
+      "monthlyPrice": 14.0,
+      "annualMonthlyPrice": 12.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": false,
+      "summary": "Visual workboards with automations, guest access, and calendar sync.",
+      "features": [
+        "Timeline & calendar views",
+        "250 monthly automation actions",
+        "External guest collaboration"
+      ],
+      "affiliateUrl": "https://example.com/partner/monday-standard",
+      "alternativeId": "trello-standard",
+      "alternativeReason": "Ideal for teams that mainly need Kanban boards, checklists, and simple rules."
+    },
+    {
+      "id": "clickup-unlimited",
+      "category": "project-management",
+      "name": "ClickUp",
+      "planName": "Unlimited",
+      "billingType": "per_seat",
+      "monthlyPrice": 10.0,
+      "annualMonthlyPrice": 7.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "All-in-one workspace for tasks, docs, sprints, and time tracking.",
+      "features": [
+        "Unlimited storage & integrations",
+        "Gantt, Kanban & sprint views",
+        "Native docs & goal tracking"
+      ],
+      "affiliateUrl": "https://example.com/partner/clickup-unlimited",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "trello-standard",
+      "category": "project-management",
+      "name": "Trello",
+      "planName": "Standard",
+      "billingType": "per_seat",
+      "monthlyPrice": 6.0,
+      "annualMonthlyPrice": 5.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Fast, zero-friction Kanban boards for small and mid-sized teams.",
+      "features": [
+        "Unlimited boards & checklists",
+        "Custom fields & saved searches",
+        "1,000 monthly Butler runs"
+      ],
+      "affiliateUrl": "https://example.com/partner/trello-standard",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "hubspot-starter",
+      "category": "crm",
+      "name": "HubSpot Sales Hub",
+      "planName": "Starter",
+      "billingType": "per_seat",
+      "monthlyPrice": 20.0,
+      "annualMonthlyPrice": 15.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": true,
+      "isRecommended": false,
+      "summary": "Polished CRM with deal pipelines, email tracking, and meeting links.",
+      "features": [
+        "Multiple deal pipelines",
+        "Email templates & tracking",
+        "Live chat & scheduling links"
+      ],
+      "affiliateUrl": "https://example.com/partner/hubspot-starter",
+      "alternativeId": "pipedrive-essential",
+      "alternativeReason": "Streamlined sales pipeline management with lower monthly and annual seat costs."
+    },
+    {
+      "id": "salesforce-starter",
+      "category": "crm",
+      "name": "Salesforce",
+      "planName": "Starter Suite",
+      "billingType": "per_seat",
+      "monthlyPrice": 25.0,
+      "annualMonthlyPrice": 20.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": false,
+      "summary": "Combined sales, service, and email outreach on the Salesforce platform.",
+      "features": [
+        "Lead & opportunity management",
+        "Email integration & templates",
+        "Built-in starter reporting"
+      ],
+      "affiliateUrl": "https://example.com/partner/salesforce-starter",
+      "alternativeId": "zoho-crm-standard",
+      "alternativeReason": "Delivers workflow rules, forecasting, and custom fields at a lower annual cost."
+    },
+    {
+      "id": "pipedrive-essential",
+      "category": "crm",
+      "name": "Pipedrive",
+      "planName": "Essential",
+      "billingType": "per_seat",
+      "monthlyPrice": 14.0,
+      "annualMonthlyPrice": 12.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Visual sales-first CRM designed to keep pipelines clean and moving.",
+      "features": [
+        "Customizable deal stages",
+        "Lead inbox & calendar sync",
+        "Clean activity reminders"
+      ],
+      "affiliateUrl": "https://example.com/partner/pipedrive-essential",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "zoho-crm-standard",
+      "category": "crm",
+      "name": "Zoho CRM",
+      "planName": "Standard",
+      "billingType": "per_seat",
+      "monthlyPrice": 20.0,
+      "annualMonthlyPrice": 14.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Flexible CRM with scoring rules, forecasting, and deep automation.",
+      "features": [
+        "Lead scoring & custom pipelines",
+        "Workflow rules & mass email",
+        "Sales forecasting & reports"
+      ],
+      "affiliateUrl": "https://example.com/partner/zoho-crm-standard",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "notion-plus",
+      "category": "docs-storage",
+      "name": "Notion",
+      "planName": "Plus",
+      "billingType": "per_seat",
+      "monthlyPrice": 12.0,
+      "annualMonthlyPrice": 10.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": true,
+      "isRecommended": false,
+      "summary": "Collaborative wiki, flexible databases, and team documentation.",
+      "features": [
+        "Unlimited blocks & file uploads",
+        "30-day page version history",
+        "Up to 100 guest collaborators"
+      ],
+      "affiliateUrl": "https://example.com/partner/notion-plus",
+      "alternativeId": "outline-team",
+      "alternativeReason": "Flat base fee covers the first 10 seats, driving big savings as teams grow."
+    },
+    {
+      "id": "dropbox-standard",
+      "category": "docs-storage",
+      "name": "Dropbox",
+      "planName": "Standard",
+      "billingType": "per_seat",
+      "monthlyPrice": 18.0,
+      "annualMonthlyPrice": 15.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": false,
+      "summary": "Shared cloud file storage with fast desktop sync and recovery.",
+      "features": [
+        "5 TB pooled team storage",
+        "180-day file recovery",
+        "Granular link permissions"
+      ],
+      "affiliateUrl": "https://example.com/partner/dropbox-standard",
+      "alternativeId": "zoho-workdrive",
+      "alternativeReason": "Offers team folders and version history for roughly a quarter of the price."
+    },
+    {
+      "id": "outline-team",
+      "category": "docs-storage",
+      "name": "Outline",
+      "planName": "Team Cloud",
+      "billingType": "tiered_base",
+      "monthlyPrice": 2.0,
+      "annualMonthlyPrice": 1.6,
+      "baseMonthlyFee": 12.0,
+      "baseAnnualMonthlyFee": 10.0,
+      "includedSeats": 10,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Fast, Markdown-friendly team wiki with Slack & SSO integrations.",
+      "features": [
+        "Base rate includes 10 seats",
+        "Instant full-text search",
+        "Slack, GitHub & Figma embeds"
+      ],
+      "affiliateUrl": "https://example.com/partner/outline-team",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "zoho-workdrive",
+      "category": "docs-storage",
+      "name": "Zoho WorkDrive",
+      "planName": "Starter",
+      "billingType": "per_seat",
+      "monthlyPrice": 5.0,
+      "annualMonthlyPrice": 4.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Shared team drives with admin controls, previews, and version history.",
+      "features": [
+        "1 TB base pooled team storage",
+        "Role-based folder permissions",
+        "180-day trash recovery"
+      ],
+      "affiliateUrl": "https://example.com/partner/zoho-workdrive",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "figma-pro",
+      "category": "design",
+      "name": "Figma",
+      "planName": "Professional",
+      "billingType": "per_seat",
+      "monthlyPrice": 15.0,
+      "annualMonthlyPrice": 12.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": false,
+      "summary": "Collaborative interface design, prototyping, and shared component libraries.",
+      "features": [
+        "Unlimited projects & files",
+        "Shared team design libraries",
+        "Interactive prototyping"
+      ],
+      "affiliateUrl": "https://example.com/partner/figma-pro",
+      "alternativeId": "penpot-team",
+      "alternativeReason": "Flat team pricing avoids per-seat fees if your team uses open web standards."
+    },
+    {
+      "id": "miro-starter",
+      "category": "design",
+      "name": "Miro",
+      "planName": "Starter",
+      "billingType": "per_seat",
+      "monthlyPrice": 10.0,
+      "annualMonthlyPrice": 8.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": false,
+      "summary": "Online whiteboard for workshops, journey maps, and architecture diagrams.",
+      "features": [
+        "Unlimited editable boards",
+        "Private board sharing",
+        "Voting & timer workshop tools"
+      ],
+      "affiliateUrl": "https://example.com/partner/miro-starter",
+      "alternativeId": "excalidraw-plus",
+      "alternativeReason": "Covers diagrams, wireframes, and team collaboration at a lower per-seat cost."
+    },
+    {
+      "id": "penpot-team",
+      "category": "design",
+      "name": "Penpot",
+      "planName": "Team Hosted",
+      "billingType": "flat",
+      "monthlyPrice": 39.0,
+      "annualMonthlyPrice": 29.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Open-source UI design and prototyping tool built on SVG and CSS Grid.",
+      "features": [
+        "Flat fee for the whole team",
+        "Design tokens & CSS inspect",
+        "Open standards with no lock-in"
+      ],
+      "affiliateUrl": "https://example.com/partner/penpot-team",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "excalidraw-plus",
+      "category": "design",
+      "name": "Excalidraw+",
+      "planName": "Plus",
+      "billingType": "per_seat",
+      "monthlyPrice": 7.0,
+      "annualMonthlyPrice": 6.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Clean, instant collaborative whiteboarding for fast technical sketching.",
+      "features": [
+        "Unlimited scenes & collections",
+        "Real-time multiplayer cursors",
+        "Role-based link sharing"
+      ],
+      "affiliateUrl": "https://example.com/partner/excalidraw-plus",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "1password-business",
+      "category": "security-analytics",
+      "name": "1Password",
+      "planName": "Business",
+      "billingType": "per_seat",
+      "monthlyPrice": 9.99,
+      "annualMonthlyPrice": 7.99,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": true,
+      "isRecommended": false,
+      "summary": "Enterprise-ready password vault with SSO, audit logs, and access groups.",
+      "features": [
+        "SSO & directory provisioning",
+        "Activity logs & security reports",
+        "Shared vaults & guest access"
+      ],
+      "affiliateUrl": "https://example.com/partner/1password-business",
+      "alternativeId": "bitwarden-teams",
+      "alternativeReason": "Open-source password vault offering shared collections for ~50% less."
+    },
+    {
+      "id": "bitwarden-teams",
+      "category": "security-analytics",
+      "name": "Bitwarden",
+      "planName": "Teams",
+      "billingType": "per_seat",
+      "monthlyPrice": 5.0,
+      "annualMonthlyPrice": 4.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Audited open-source password manager with encrypted shared vaults.",
+      "features": [
+        "Unlimited shared collections",
+        "Directory sync & event logs",
+        "Cross-platform apps & CLI"
+      ],
+      "affiliateUrl": "https://example.com/partner/bitwarden-teams",
+      "alternativeId": null,
+      "alternativeReason": null
+    },
+    {
+      "id": "mixpanel-growth",
+      "category": "security-analytics",
+      "name": "Mixpanel",
+      "planName": "Growth (Sample Tier)",
+      "billingType": "flat",
+      "monthlyPrice": 140.0,
+      "annualMonthlyPrice": 112.0,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": false,
+      "summary": "Event-based product analytics for funnels, retention, and cohorts.",
+      "features": [
+        "Funnels & retention reports",
+        "Custom cohort segmentation",
+        "Flat sample volume estimate"
+      ],
+      "affiliateUrl": "https://example.com/partner/mixpanel-growth",
+      "alternativeId": "plausible-business",
+      "alternativeReason": "Simpler privacy-first analytics if you only need traffic, goals, and funnels."
+    },
+    {
+      "id": "plausible-business",
+      "category": "security-analytics",
+      "name": "Plausible Analytics",
+      "planName": "Business (Flat)",
+      "billingType": "flat",
+      "monthlyPrice": 19.0,
+      "annualMonthlyPrice": 15.83,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
+      "defaultSelected": false,
+      "isRecommended": true,
+      "summary": "Lightweight, cookie-free analytics with clear dashboards and goal tracking.",
+      "features": [
+        "No cookie consent banner needed",
+        "Goal conversions & funnels",
+        "Flat price for unlimited seats"
+      ],
+      "affiliateUrl": "https://example.com/partner/plausible-business",
+      "alternativeId": null,
+      "alternativeReason": null
+    }
+  ]
+}
