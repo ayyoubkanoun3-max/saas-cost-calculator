@@ -366,7 +366,7 @@ code {
 
 .controls-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -554,9 +554,14 @@ code {
 /* Workspace two-column layout */
 .workspace-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
+}
+
+.catalog-column,
+.summary-column {
+  min-width: 0;
 }
 
 @media (min-width: 1024px) {
@@ -572,6 +577,7 @@ code {
   flex-direction: column;
   gap: 10px;
   margin-bottom: 12px;
+  min-width: 0;
 }
 
 @media (min-width: 640px) {
@@ -585,7 +591,14 @@ code {
 .search-wrap {
   position: relative;
   flex: 1;
-  max-width: 420px;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .search-wrap {
+    max-width: 420px;
+  }
 }
 
 .search-icon {
@@ -643,6 +656,8 @@ code {
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
   gap: 6px;
   padding-bottom: 8px;
   margin-bottom: 14px;
@@ -724,7 +739,7 @@ code {
 
 .tools-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -739,6 +754,7 @@ code {
   position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1074,7 +1090,7 @@ code {
 
 .recommendations-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -1088,6 +1104,7 @@ code {
 .rec-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
