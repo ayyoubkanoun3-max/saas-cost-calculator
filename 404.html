@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page Not Found — SaaS Stack Cost Calculator</title>
+  <meta name="description" content="The page you requested could not be found. Return to the SaaS Stack Cost &amp; Annual Savings Calculator or browse tool comparisons.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2' y='2' width='20' height='20' rx='6' fill='%23ecf8f6' stroke='%230f766e' stroke-width='1.5'/%3E%3Cpath d='M7.5 15.5V11.5M12 15.5V8.5M16.5 15.5V10.5' stroke='%230f766e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 0;
+    }
+    .main-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .not-found-code {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .not-found-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-copy">
+        <a href="/" class="brand" aria-label="SaaS Cost Calculator Home">
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" opacity="0.1"/>
+            <path d="M7.5 15.5V11.5M12 15.5V8.5M16.5 15.5V10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>StackLedger</span>
+        </a>
+        <h1>Page not found</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="state-card" aria-labelledby="not-found-heading">
+      <p class="not-found-code">Error 404</p>
+      <h2 class="state-title" id="not-found-heading">We couldn't find that page</h2>
+      <p class="state-copy">The link may be outdated or mistyped. Head back to the interactive SaaS calculator or explore our tool-to-tool cost comparisons.</p>
+      <div class="not-found-actions">
+        <a href="/" class="btn btn-primary">Back to calculator</a>
+        <a href="/compare/" class="btn btn-secondary">Browse comparisons</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">StackLedger &mdash; fast, zero-dependency SaaS cost calculator.</p>
+    </div>
+  </footer>
+</body>
+</html>

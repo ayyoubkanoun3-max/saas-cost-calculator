@@ -23,7 +23,7 @@ jobs:
 
       - name: Check required root files and tracked .env
         run: |
-          for f in index.html style.css app.js data.json; do
+          for f in index.html style.css app.js data.json 404.html build_seo.py; do
             test -f "$f" || { echo "::error::Missing required file: $f"; exit 1; }
           done
           if git ls-files | grep -Eq '(^|/)\.env($|\.)'; then
@@ -225,6 +225,58 @@ jobs:
           print(f"OK: {len(categories)} categories, {len(tools)} tools, {len(data['presets'])} presets, {len(warnings)} warning(s)")
           PY
 
+      - name: Build and verify programmatic SEO output
+        run: |
+          OUT_DIR="$RUNNER_TEMP/seo-check"
+          rm -rf "$OUT_DIR"
+          mkdir -p "$OUT_DIR"
+          cp index.html 404.html "$OUT_DIR/"
+          python3 build_seo.py --data data.json --out "$OUT_DIR"
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          out = Path(os.environ["RUNNER_TEMP"]) / "seo-check"
+          required = [
+              out / "404.html",
+              out / "index.html",
+              out / "robots.txt",
+              out / "sitemap.xml",
+              out / "compare" / "index.html",
+          ]
+          missing = [str(p) for p in required if not p.is_file()]
+
+          data = json.loads(Path("data.json").read_text(encoding="utf-8"))
+          pairs = [t for t in data["tools"] if t.get("alternativeId")]
+          for t in pairs:
+              slug = f"{t['id']}-vs-{t['alternativeId']}"
+              page = out / "compare" / slug / "index.html"
+              if not page.is_file():
+                  missing.append(str(page))
+
+          if missing:
+              for m in missing:
+                  print(f"::error::Missing generated SEO artifact: {m}")
+              sys.exit(1)
+
+          # Strict XML validation for sitemap.xml
+          tree = ET.parse(out / "sitemap.xml")
+          root = tree.getroot()
+          ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+          if root.tag != f"{ns}urlset":
+              print(f"::error::Unexpected sitemap root tag: {root.tag}")
+              sys.exit(1)
+          locs = [el.text for el in root.findall(f"{ns}url/{ns}loc") if el.text]
+          if not locs:
+              print("::error::sitemap.xml contains no <loc> entries")
+              sys.exit(1)
+
+          print(f"SEO OK: 404.html, robots.txt, compare/index.html, {len(pairs)} comparison pages, {len(locs)} sitemap URL(s)")
+          PY
+
   deploy:
     needs: validate
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
@@ -242,6 +294,11 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Verify Cloudflare deployment secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -252,23 +309,16 @@ jobs:
             exit 1
           fi
 
-      - name: Stage public static files into dist/
+      - name: Stage public static files and build SEO pages into dist/
         run: |
           rm -rf dist
           mkdir -p dist
-          for f in index.html style.css app.js data.json; do
+          for f in index.html style.css app.js data.json 404.html; do
             cp "$f" dist/
           done
-          for opt in sitemap.xml robots.txt; do
-            if [ -f "$opt" ]; then
-              cp "$opt" dist/
-            fi
-          done
-          if [ -d compare ]; then
-            cp -R compare dist/compare
-          fi
+          python3 build_seo.py --data data.json --out dist
           echo "Staged files in dist/:"
-          find dist -maxdepth 3 -type f | sort
+          find dist -maxdepth 4 -type f | sort
 
       - name: Deploy to Cloudflare Pages
         env:
