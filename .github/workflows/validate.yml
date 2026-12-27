@@ -1,0 +1,226 @@
+name: Validate Static Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      # Change to "true" after replacing all example.com URLs with real URLs
+      STRICT_AFFILIATE_URLS: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required root files and tracked .env
+        run: |
+          for f in index.html style.css app.js data.json; do
+            test -f "$f" || { echo "::error::Missing required file: $f"; exit 1; }
+          done
+          if git ls-files | grep -Eq '(^|/)\.env($|\.)'; then
+            echo "::error::Tracked .env file detected"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        run: node --check app.js
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate data.json schema and pricing rules
+        run: |
+          python3 - <<'PY'
+          import json
+          import math
+          import os
+          import sys
+          from urllib.parse import urlparse
+
+          strict_urls = os.getenv("STRICT_AFFILIATE_URLS", "false").lower() == "true"
+          errors = []
+          warnings = []
+
+          def is_num(v):
+              return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+          def is_nonempty_str(v):
+              return isinstance(v, str) and len(v.strip()) > 0
+
+          with open("data.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          for key in ("meta", "presets", "categories", "tools"):
+              if key not in data:
+                  errors.append(f"Missing top-level key: {key}")
+          if errors:
+              for e in errors:
+                  print(f"::error::{e}")
+              sys.exit(1)
+
+          # Meta
+          meta = data["meta"]
+          for k in ("title", "subtitle", "currency", "currencySymbol", "lastUpdated", "pricingNote", "affiliateDisclosure"):
+              if not is_nonempty_str(meta.get(k)):
+                  errors.append(f"meta.{k} must be a non-empty string")
+
+          # Categories
+          categories = data["categories"]
+          if not isinstance(categories, list) or len(categories) == 0:
+              errors.append("categories must be a non-empty list")
+          category_ids = set()
+          for c in categories:
+              cid = c.get("id")
+              if not is_nonempty_str(cid):
+                  errors.append("Category missing valid id")
+              elif cid in category_ids:
+                  errors.append(f"Duplicate category id: {cid}")
+              category_ids.add(cid)
+              for k in ("name", "description"):
+                  if not is_nonempty_str(c.get(k)):
+                      errors.append(f"Category {cid}: missing {k}")
+
+          # Tools
+          required_tool_keys = {
+              "id", "category", "name", "planName", "billingType",
+              "monthlyPrice", "annualMonthlyPrice", "baseMonthlyFee",
+              "baseAnnualMonthlyFee", "includedSeats", "defaultSelected",
+              "isRecommended", "summary", "features", "affiliateUrl",
+              "alternativeId", "alternativeReason"
+          }
+          tools = data["tools"]
+          if not isinstance(tools, list) or len(tools) == 0:
+              errors.append("tools must be a non-empty list")
+
+          tool_ids = set()
+          for t in tools:
+              tid = t.get("id")
+              if not is_nonempty_str(tid):
+                  errors.append("Tool missing valid id")
+                  continue
+              if tid in tool_ids:
+                  errors.append(f"Duplicate tool id: {tid}")
+              tool_ids.add(tid)
+
+              missing = required_tool_keys - set(t.keys())
+              if missing:
+                  errors.append(f"Tool {tid}: missing keys {sorted(missing)}")
+
+              if t.get("category") not in category_ids:
+                  errors.append(f"Tool {tid}: unknown category '{t.get('category')}'")
+
+              btype = t.get("billingType")
+              if btype not in ("per_seat", "flat", "tiered_base"):
+                  errors.append(f"Tool {tid}: invalid billingType '{btype}'")
+
+              for k in ("name", "planName", "summary"):
+                  if not is_nonempty_str(t.get(k)):
+                      errors.append(f"Tool {tid}: invalid {k}")
+
+              for k in ("defaultSelected", "isRecommended"):
+                  if not isinstance(t.get(k), bool):
+                      errors.append(f"Tool {tid}: {k} must be boolean")
+
+              feats = t.get("features")
+              if not isinstance(feats, list) or len(feats) == 0 or not all(is_nonempty_str(x) for x in feats):
+                  errors.append(f"Tool {tid}: features must be a non-empty list of strings")
+
+              for pk in ("monthlyPrice", "annualMonthlyPrice", "baseMonthlyFee", "baseAnnualMonthlyFee", "includedSeats"):
+                  val = t.get(pk)
+                  if not is_num(val) or val < 0:
+                      errors.append(f"Tool {tid}: {pk} must be a non-negative finite number")
+
+              if is_num(t.get("monthlyPrice")) and is_num(t.get("annualMonthlyPrice")):
+                  if t["annualMonthlyPrice"] > t["monthlyPrice"]:
+                      errors.append(f"Tool {tid}: annualMonthlyPrice exceeds monthlyPrice")
+
+              if is_num(t.get("baseMonthlyFee")) and is_num(t.get("baseAnnualMonthlyFee")):
+                  if t["baseAnnualMonthlyFee"] > t["baseMonthlyFee"]:
+                      errors.append(f"Tool {tid}: baseAnnualMonthlyFee exceeds baseMonthlyFee")
+
+              if btype == "tiered_base":
+                  seats = t.get("includedSeats")
+                  if not isinstance(seats, int) or isinstance(seats, bool) or seats <= 0:
+                      errors.append(f"Tool {tid}: tiered_base requires positive integer includedSeats")
+
+              url = t.get("affiliateUrl")
+              if not is_nonempty_str(url):
+                  errors.append(f"Tool {tid}: empty affiliateUrl")
+              else:
+                  parsed = urlparse(url)
+                  if parsed.scheme != "https" or not parsed.netloc:
+                      errors.append(f"Tool {tid}: affiliateUrl must be valid https:// URL ({url})")
+                  elif parsed.netloc.lower() in ("example.com", "www.example.com"):
+                      msg = f"Tool {tid}: placeholder URL detected ({url})"
+                      if strict_urls:
+                          errors.append(msg)
+                      else:
+                          warnings.append(msg)
+
+          # Cross references
+          for t in tools:
+              tid = t.get("id")
+              alt_id = t.get("alternativeId")
+              alt_reason = t.get("alternativeReason")
+              if alt_id is None:
+                  if not t.get("isRecommended"):
+                      warnings.append(f"Tool {tid}: non-recommended tool has null alternativeId")
+                  if alt_reason is not None:
+                      warnings.append(f"Tool {tid}: alternativeId is null but alternativeReason is set")
+              else:
+                  if alt_id not in tool_ids:
+                      errors.append(f"Tool {tid}: broken alternativeId '{alt_id}'")
+                  if alt_id == tid:
+                      errors.append(f"Tool {tid}: alternativeId points to itself")
+                  if not is_nonempty_str(alt_reason):
+                      errors.append(f"Tool {tid}: missing alternativeReason for '{alt_id}'")
+
+          # Presets
+          preset_ids = set()
+          for p in data["presets"]:
+              pid = p.get("id")
+              if not is_nonempty_str(pid):
+                  errors.append("Preset missing valid id")
+              elif pid in preset_ids:
+                  errors.append(f"Duplicate preset id: {pid}")
+              preset_ids.add(pid)
+              if not is_nonempty_str(p.get("label")):
+                  errors.append(f"Preset {pid}: missing label")
+              ts = p.get("teamSize")
+              if not isinstance(ts, int) or isinstance(ts, bool) or ts <= 0:
+                  errors.append(f"Preset {pid}: teamSize must be positive integer")
+              tids = p.get("toolIds")
+              if not isinstance(tids, list) or len(tids) == 0:
+                  errors.append(f"Preset {pid}: toolIds must be non-empty list")
+              else:
+                  for ref in tids:
+                      if ref not in tool_ids:
+                          errors.append(f"Preset {pid}: unknown toolId '{ref}'")
+
+          for w in warnings:
+              print(f"::warning::{w}")
+          for e in errors:
+              print(f"::error::{e}")
+
+          if errors:
+              print(f"FAILED: {len(errors)} error(s), {len(warnings)} warning(s)")
+              sys.exit(1)
+
+          print(f"OK: {len(categories)} categories, {len(tools)} tools, {len(data['presets'])} presets, {len(warnings)} warning(s)")
+          PY

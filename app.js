@@ -30,7 +30,7 @@
     activePresetId: null,
     selectedIds: new Set(),
     seatOverrides: new Map(), // toolId -> number
-    seatOverrideErrors: new Map() // toolId -> string
+    seatOverrideErrors: new Map() // toolId -> { message, severity }
   };
 
   // DOM references
@@ -311,6 +311,8 @@
           : "per_seat";
         const monthlyPrice = toSafeNonNegativeNumber(t.monthlyPrice, 0);
         const annualMonthlyPrice = toSafeNonNegativeNumber(t.annualMonthlyPrice, monthlyPrice);
+        const baseMonthlyFee = toSafeNonNegativeNumber(t.baseMonthlyFee, 0);
+        const baseAnnualMonthlyFee = toSafeNonNegativeNumber(t.baseAnnualMonthlyFee, 0);
         const category = validCategoryIds.has(t.category)
           ? t.category
           : normalizedCategories[0]?.id || "general";
@@ -322,9 +324,9 @@
           planName: typeof t.planName === "string" ? t.planName.trim() : "",
           billingType,
           monthlyPrice,
-          annualMonthlyPrice: Math.min(annualMonthlyPrice, monthlyPrice > 0 ? monthlyPrice : annualMonthlyPrice),
-          baseMonthlyFee: toSafeNonNegativeNumber(t.baseMonthlyFee, 0),
-          baseAnnualMonthlyFee: toSafeNonNegativeNumber(t.baseAnnualMonthlyFee, 0),
+          annualMonthlyPrice: monthlyPrice > 0 ? Math.min(annualMonthlyPrice, monthlyPrice) : 0,
+          baseMonthlyFee,
+          baseAnnualMonthlyFee: baseMonthlyFee > 0 ? Math.min(baseAnnualMonthlyFee, baseMonthlyFee) : 0,
           includedSeats: Math.max(0, Math.round(toSafeNonNegativeNumber(t.includedSeats, 0))),
           defaultSelected: Boolean(t.defaultSelected),
           isRecommended: Boolean(t.isRecommended),
@@ -793,7 +795,7 @@
     if (tool.billingType === "tiered_base") {
       const baseAmt = isAnnual ? tool.baseAnnualMonthlyFee : tool.baseMonthlyFee;
       priceBlock.appendChild(createEl("div", "tool-price-alt", `+ ${formatPriceShort(baseAmt)} base`));
-    } else if (Math.abs(tool.monthlyPrice - tool.annualMonthlyPrice) > 0.001) {
+    } else if (tool.monthlyPrice > 0 && Math.abs(tool.monthlyPrice - tool.annualMonthlyPrice) > 0.001) {
       const discount = (tool.monthlyPrice - tool.annualMonthlyPrice) / tool.monthlyPrice;
       const altText = isAnnual
         ? `${formatPriceShort(altPrice)} monthly`
@@ -859,13 +861,15 @@
             resetOverrideBtn.hidden = true;
           } else {
             const check = validateSeatInput(raw, { allowZero: true, label: "Seats" });
-            if (check.message && check.severity === "error") {
-              state.seatOverrideErrors.set(tool.id, check.message);
-              overrideInput.classList.add("is-invalid");
+            if (check.message && (check.severity === "error" || check.severity === "warning")) {
+              state.seatOverrideErrors.set(tool.id, {
+                message: check.message,
+                severity: check.severity
+              });
             } else {
               state.seatOverrideErrors.delete(tool.id);
-              overrideInput.classList.remove("is-invalid");
             }
+            overrideInput.classList.toggle("is-invalid", check.severity === "error");
             state.seatOverrides.set(tool.id, check.value);
             resetOverrideBtn.hidden = false;
           }
@@ -931,9 +935,11 @@
 
       const seatErrEl = card.querySelector('[data-role="seat-error"]');
       if (seatErrEl) {
-        const errText = state.seatOverrideErrors.get(toolId) || "";
+        const feedback = state.seatOverrideErrors.get(toolId);
+        const errText = feedback ? feedback.message : "";
         seatErrEl.textContent = errText;
         seatErrEl.hidden = !errText;
+        seatErrEl.classList.toggle("is-warning", Boolean(feedback && feedback.severity === "warning"));
       }
 
       const altCallout = card.querySelector('[data-role="alt-callout"]');
