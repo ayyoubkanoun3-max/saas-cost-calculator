@@ -4,9 +4,9 @@
     "subtitle": "Compare monthly vs. annual billing across your team's software stack and spot high-impact switches.",
     "currency": "USD",
     "currencySymbol": "$",
-    "lastUpdated": "December 2026",
-    "pricingNote": "All prices are sample estimates for planning. Confirm current tiers and seat minimums directly with each vendor.",
-    "affiliateDisclosure": "Some recommendation links on this page are placeholder affiliate links. We may earn a commission if you sign up through them, at no additional cost to you. Estimates do not influence our calculations."
+    "lastUpdated": "December 29, 2026",
+    "pricingNote": "All figures reflect published USD list pricing verified on December 29, 2026. Promotional offers, seat minimums/buckets, monthly caps, and usage- or event-based tiers vary by vendor terms and taxes.",
+    "affiliateDisclosure": "Some recommendation links on this page may be affiliate links. We may earn a commission if you sign up through them, at no additional cost to you. Pricing calculations use published vendor data in data.json and are unaffected by partnerships."
   },
   "presets": [
     {
@@ -106,52 +106,55 @@
         "Group huddles & screen sharing",
         "App & workflow automations"
       ],
+      "officialUrl": "https://slack.com/pricing",
       "affiliateUrl": "https://example.com/partner/slack-pro",
       "alternativeId": "zoho-cliq",
-      "alternativeReason": "Covers channels, calls, and integrations at less than half the per-seat cost."
+      "alternativeReason": "Covers channels, calls, and integrations at a fraction of the per-seat cost."
     },
     {
       "id": "zoom-pro",
       "category": "communication",
       "name": "Zoom",
-      "planName": "Pro",
+      "planName": "Workplace Pro",
       "billingType": "per_seat",
-      "monthlyPrice": 15.99,
-      "annualMonthlyPrice": 13.33,
+      "monthlyPrice": 16.99,
+      "annualMonthlyPrice": 14.16,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": true,
       "isRecommended": false,
-      "summary": "Reliable HD video meetings with cloud recording and transcripts.",
+      "summary": "Reliable HD video meetings with cloud recording and AI note-taking.",
       "features": [
         "Meetings up to 30 hours",
-        "Cloud recording storage",
+        "Cloud recording storage (10 GB)",
         "Calendar & scheduling sync"
       ],
+      "officialUrl": "https://zoom.us/pricing",
       "affiliateUrl": "https://example.com/partner/zoom-pro",
       "alternativeId": "zoho-meeting",
-      "alternativeReason": "Provides browser-based video calls and recordings at a significantly lower seat rate."
+      "alternativeReason": "Provides browser-based video calls and recordings at a significantly lower per-host rate."
     },
     {
       "id": "zoho-cliq",
       "category": "communication",
       "name": "Zoho Cliq",
-      "planName": "Standard",
+      "planName": "Professional",
       "billingType": "per_seat",
-      "monthlyPrice": 3.5,
-      "annualMonthlyPrice": 2.5,
+      "monthlyPrice": 2.0,
+      "annualMonthlyPrice": 1.8,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "Lightweight business chat with searchable history, calls, and bots.",
+      "summary": "Low-cost team chat with unlimited history, calls, and bots. Smaller teams (up to 25 users) can use the Standard flat plan ($18/mo monthly or $16.20/mo annual).",
       "features": [
         "Unlimited searchable messages",
         "Built-in audio & video calls",
-        "Custom bots & webhooks"
+        "Standard flat tier available up to 25 users"
       ],
+      "officialUrl": "https://www.zoho.com/cliq/pricing.html",
       "affiliateUrl": "https://example.com/partner/zoho-cliq",
       "alternativeId": null,
       "alternativeReason": null
@@ -160,21 +163,22 @@
       "id": "zoho-meeting",
       "category": "communication",
       "name": "Zoho Meeting",
-      "planName": "Standard",
+      "planName": "Standard (10 participants)",
       "billingType": "per_seat",
-      "monthlyPrice": 4.0,
-      "annualMonthlyPrice": 3.0,
+      "monthlyPrice": 2.0,
+      "annualMonthlyPrice": 1.0,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "Simple video conferencing and screen sharing without bloated add-ons.",
+      "summary": "Browser-based video conferencing priced by participant capacity per host (scales up to $10/host/mo annual for 250 participants).",
       "features": [
         "No downloads required for guests",
-        "Meeting recording & transcripts",
-        "Encrypted calls & host controls"
+        "Cloud recording storage (5 GB/host)",
+        "Meetings up to 24 hours"
       ],
+      "officialUrl": "https://www.zoho.com/meeting/pricing.html",
       "affiliateUrl": "https://example.com/partner/zoho-meeting",
       "alternativeId": null,
       "alternativeReason": null
@@ -192,12 +196,13 @@
       "includedSeats": 0,
       "defaultSelected": true,
       "isRecommended": false,
-      "summary": "Structured timelines, project rules, and cross-team task tracking.",
+      "summary": "Structured timelines, project rules, and cross-team task tracking (5-seat blocks apply between 6–30 users).",
       "features": [
         "Timeline & Gantt views",
         "Workflow builder & rules",
         "Project status dashboards"
       ],
+      "officialUrl": "https://asana.com/pricing",
       "affiliateUrl": "https://example.com/partner/asana-starter",
       "alternativeId": "clickup-unlimited",
       "alternativeReason": "Combines docs, boards, goals, and Gantt views at a lower annual seat price."
@@ -215,12 +220,13 @@
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": false,
-      "summary": "Visual workboards with automations, guest access, and calendar sync.",
+      "summary": "Visual workboards with automations, guest access, and calendar sync (3-seat minimum; sold in seat buckets).",
       "features": [
         "Timeline & calendar views",
         "250 monthly automation actions",
         "External guest collaboration"
       ],
+      "officialUrl": "https://monday.com/pricing",
       "affiliateUrl": "https://example.com/partner/monday-standard",
       "alternativeId": "trello-standard",
       "alternativeReason": "Ideal for teams that mainly need Kanban boards, checklists, and simple rules."
@@ -229,21 +235,22 @@
       "id": "clickup-unlimited",
       "category": "project-management",
       "name": "ClickUp",
-      "planName": "Unlimited",
+      "planName": "Core",
       "billingType": "per_seat",
-      "monthlyPrice": 10.0,
-      "annualMonthlyPrice": 7.0,
+      "monthlyPrice": 12.0,
+      "annualMonthlyPrice": 9.0,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "All-in-one workspace for tasks, docs, sprints, and time tracking.",
+      "summary": "Entry paid workspace (replaces Unlimited for new workspaces) covering tasks, docs, Gantt charts, and chat.",
       "features": [
-        "Unlimited storage & integrations",
-        "Gantt, Kanban & sprint views",
-        "Native docs & goal tracking"
+        "Unlimited storage & spaces",
+        "Gantt charts & custom fields",
+        "1,000 monthly automations"
       ],
+      "officialUrl": "https://clickup.com/pricing",
       "affiliateUrl": "https://example.com/partner/clickup-unlimited",
       "alternativeId": null,
       "alternativeReason": null
@@ -261,12 +268,13 @@
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "Fast, zero-friction Kanban boards for small and mid-sized teams.",
+      "summary": "Fast, zero-friction Kanban boards for small and mid-sized teams. Note: Atlassian announced an increase to $7.50/mo monthly ($6.00/mo annual) starting February 1, 2027.",
       "features": [
         "Unlimited boards & checklists",
         "Custom fields & saved searches",
-        "1,000 monthly Butler runs"
+        "Price rises to $7.50/$6.00 on Feb 1, 2027"
       ],
+      "officialUrl": "https://trello.com/pricing",
       "affiliateUrl": "https://example.com/partner/trello-standard",
       "alternativeId": null,
       "alternativeReason": null
@@ -278,21 +286,22 @@
       "planName": "Starter",
       "billingType": "per_seat",
       "monthlyPrice": 20.0,
-      "annualMonthlyPrice": 15.0,
+      "annualMonthlyPrice": 20.0,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": true,
       "isRecommended": false,
-      "summary": "Polished CRM with deal pipelines, email tracking, and meeting links.",
+      "summary": "Polished CRM with deal pipelines, email tracking, and meeting links. Shows standard $20/seat/mo list price; new customers may qualify for a $7/seat/mo annual promo.",
       "features": [
         "Multiple deal pipelines",
-        "Email templates & tracking",
-        "Live chat & scheduling links"
+        "500 monthly HubSpot Credits",
+        "$7/seat/mo annual promo for new customers"
       ],
+      "officialUrl": "https://www.hubspot.com/pricing/sales",
       "affiliateUrl": "https://example.com/partner/hubspot-starter",
       "alternativeId": "pipedrive-essential",
-      "alternativeReason": "Streamlined sales pipeline management with lower monthly and annual seat costs."
+      "alternativeReason": "Streamlined sales pipeline management with lower standard annual seat costs."
     },
     {
       "id": "salesforce-starter",
@@ -301,18 +310,19 @@
       "planName": "Starter Suite",
       "billingType": "per_seat",
       "monthlyPrice": 25.0,
-      "annualMonthlyPrice": 20.0,
+      "annualMonthlyPrice": 25.0,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": false,
-      "summary": "Combined sales, service, and email outreach on the Salesforce platform.",
+      "summary": "Combined sales, service, and email outreach on the Salesforce platform ($25/user/mo billed monthly or annually).",
       "features": [
         "Lead & opportunity management",
         "Email integration & templates",
         "Built-in starter reporting"
       ],
+      "officialUrl": "https://www.salesforce.com/small-business/pricing/",
       "affiliateUrl": "https://example.com/partner/salesforce-starter",
       "alternativeId": "zoho-crm-standard",
       "alternativeReason": "Delivers workflow rules, forecasting, and custom fields at a lower annual cost."
@@ -321,21 +331,22 @@
       "id": "pipedrive-essential",
       "category": "crm",
       "name": "Pipedrive",
-      "planName": "Essential",
+      "planName": "Lite",
       "billingType": "per_seat",
-      "monthlyPrice": 14.0,
-      "annualMonthlyPrice": 12.0,
+      "monthlyPrice": 24.0,
+      "annualMonthlyPrice": 14.0,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "Visual sales-first CRM designed to keep pipelines clean and moving.",
+      "summary": "Entry visual sales-first CRM (replaces Essential) designed to keep deal pipelines clean and moving.",
       "features": [
         "Customizable deal stages",
-        "Lead inbox & calendar sync",
-        "Clean activity reminders"
+        "Lead & calendar management",
+        "No free tier (14-day trial)"
       ],
+      "officialUrl": "https://www.pipedrive.com/en/pricing",
       "affiliateUrl": "https://example.com/partner/pipedrive-essential",
       "alternativeId": null,
       "alternativeReason": null
@@ -359,6 +370,7 @@
         "Workflow rules & mass email",
         "Sales forecasting & reports"
       ],
+      "officialUrl": "https://www.zoho.com/crm/zohocrm-pricing.html",
       "affiliateUrl": "https://example.com/partner/zoho-crm-standard",
       "alternativeId": null,
       "alternativeReason": null
@@ -382,9 +394,10 @@
         "30-day page version history",
         "Up to 100 guest collaborators"
       ],
+      "officialUrl": "https://www.notion.com/pricing",
       "affiliateUrl": "https://example.com/partner/notion-plus",
       "alternativeId": "outline-team",
-      "alternativeReason": "Flat base fee covers the first 10 seats, driving big savings as teams grow."
+      "alternativeReason": "Fast wiki with SSO and API included at a quarter of Notion's per-seat annual price."
     },
     {
       "id": "dropbox-standard",
@@ -401,33 +414,35 @@
       "isRecommended": false,
       "summary": "Shared cloud file storage with fast desktop sync and recovery.",
       "features": [
-        "5 TB pooled team storage",
+        "3 TB base + 1 TB per added user",
         "180-day file recovery",
         "Granular link permissions"
       ],
+      "officialUrl": "https://www.dropbox.com/plans",
       "affiliateUrl": "https://example.com/partner/dropbox-standard",
       "alternativeId": "zoho-workdrive",
-      "alternativeReason": "Offers team folders and version history for roughly a quarter of the price."
+      "alternativeReason": "Offers team folders and version history at a fraction of Dropbox's per-seat cost."
     },
     {
       "id": "outline-team",
       "category": "docs-storage",
       "name": "Outline",
-      "planName": "Team Cloud",
-      "billingType": "tiered_base",
-      "monthlyPrice": 2.0,
-      "annualMonthlyPrice": 1.6,
-      "baseMonthlyFee": 12.0,
-      "baseAnnualMonthlyFee": 10.0,
-      "includedSeats": 10,
+      "planName": "Cloud Standard",
+      "billingType": "per_seat",
+      "monthlyPrice": 3.0,
+      "annualMonthlyPrice": 2.5,
+      "baseMonthlyFee": 0,
+      "baseAnnualMonthlyFee": 0,
+      "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "Fast, Markdown-friendly team wiki with Slack & SSO integrations.",
+      "summary": "Fast, Markdown-friendly hosted team wiki with SSO, API, and Slack integrations ($30/user/yr billed annually).",
       "features": [
-        "Base rate includes 10 seats",
-        "Instant full-text search",
-        "Slack, GitHub & Figma embeds"
+        "Unlimited docs & version history",
+        "SSO, API & webhooks included",
+        "5 free guests per paid member"
       ],
+      "officialUrl": "https://www.getoutline.com/pricing",
       "affiliateUrl": "https://example.com/partner/outline-team",
       "alternativeId": null,
       "alternativeReason": null
@@ -438,19 +453,20 @@
       "name": "Zoho WorkDrive",
       "planName": "Starter",
       "billingType": "per_seat",
-      "monthlyPrice": 5.0,
-      "annualMonthlyPrice": 4.0,
+      "monthlyPrice": 3.0,
+      "annualMonthlyPrice": 2.5,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "Shared team drives with admin controls, previews, and version history.",
+      "summary": "Shared team drives with admin controls, previews, and version history (3-user minimum).",
       "features": [
         "1 TB base pooled team storage",
         "Role-based folder permissions",
         "180-day trash recovery"
       ],
+      "officialUrl": "https://www.zoho.com/workdrive/pricing.html",
       "affiliateUrl": "https://example.com/partner/zoho-workdrive",
       "alternativeId": null,
       "alternativeReason": null
@@ -459,24 +475,25 @@
       "id": "figma-pro",
       "category": "design",
       "name": "Figma",
-      "planName": "Professional",
+      "planName": "Professional (Full seat)",
       "billingType": "per_seat",
-      "monthlyPrice": 15.0,
-      "annualMonthlyPrice": 12.0,
+      "monthlyPrice": 20.0,
+      "annualMonthlyPrice": 16.0,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": false,
-      "summary": "Collaborative interface design, prototyping, and shared component libraries.",
+      "summary": "Collaborative UI design, prototyping, and libraries. Dev seats cost $15/$12 and Collab seats $5/$3.",
       "features": [
         "Unlimited projects & files",
         "Shared team design libraries",
-        "Interactive prototyping"
+        "Dev Mode & prototyping included"
       ],
+      "officialUrl": "https://www.figma.com/pricing/",
       "affiliateUrl": "https://example.com/partner/figma-pro",
       "alternativeId": "penpot-team",
-      "alternativeReason": "Flat team pricing avoids per-seat fees if your team uses open web standards."
+      "alternativeReason": "Capped per-editor pricing ($7/editor/mo, capped at $175/mo at 25+ editors) keeps costs predictable as teams grow."
     },
     {
       "id": "miro-starter",
@@ -497,6 +514,7 @@
         "Private board sharing",
         "Voting & timer workshop tools"
       ],
+      "officialUrl": "https://miro.com/pricing/",
       "affiliateUrl": "https://example.com/partner/miro-starter",
       "alternativeId": "excalidraw-plus",
       "alternativeReason": "Covers diagrams, wireframes, and team collaboration at a lower per-seat cost."
@@ -505,21 +523,23 @@
       "id": "penpot-team",
       "category": "design",
       "name": "Penpot",
-      "planName": "Team Hosted",
-      "billingType": "flat",
-      "monthlyPrice": 39.0,
-      "annualMonthlyPrice": 29.0,
+      "planName": "Unlimited",
+      "billingType": "per_seat",
+      "monthlyPrice": 7.0,
+      "annualMonthlyPrice": 7.0,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
+      "maxMonthlyFee": 175,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "Open-source UI design and prototyping tool built on SVG and CSS Grid.",
+      "summary": "Open-source UI design and prototyping built on SVG and CSS Grid. Priced per editor with a hard $175/mo cap at 25+ editors (no annual discount listed).",
       "features": [
-        "Flat fee for the whole team",
-        "Design tokens & CSS inspect",
+        "$7/editor/mo capped at $175/mo total",
+        "25 GB storage & 30-day history",
         "Open standards with no lock-in"
       ],
+      "officialUrl": "https://penpot.app/pricing",
       "affiliateUrl": "https://example.com/partner/penpot-team",
       "alternativeId": null,
       "alternativeReason": null
@@ -543,6 +563,7 @@
         "Real-time multiplayer cursors",
         "Role-based link sharing"
       ],
+      "officialUrl": "https://plus.excalidraw.com/pricing",
       "affiliateUrl": "https://example.com/partner/excalidraw-plus",
       "alternativeId": null,
       "alternativeReason": null
@@ -553,22 +574,23 @@
       "name": "1Password",
       "planName": "Business",
       "billingType": "per_seat",
-      "monthlyPrice": 9.99,
-      "annualMonthlyPrice": 7.99,
+      "monthlyPrice": 8.99,
+      "annualMonthlyPrice": 8.99,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": true,
       "isRecommended": false,
-      "summary": "Enterprise-ready password vault with SSO, audit logs, and access groups.",
+      "summary": "Enterprise-ready password vault with SSO, audit logs, and access groups. Billed annually ($107.88/user/yr); monthly-only rate is not publicly listed.",
       "features": [
         "SSO & directory provisioning",
-        "Activity logs & security reports",
-        "Shared vaults & guest access"
+        "20 guest accounts included",
+        "Annual billing only on public pricing page"
       ],
+      "officialUrl": "https://1password.com/pricing/business",
       "affiliateUrl": "https://example.com/partner/1password-business",
       "alternativeId": "bitwarden-teams",
-      "alternativeReason": "Open-source password vault offering shared collections for ~50% less."
+      "alternativeReason": "Open-source password vault offering shared collections at less than half the annual cost."
     },
     {
       "id": "bitwarden-teams",
@@ -576,19 +598,20 @@
       "name": "Bitwarden",
       "planName": "Teams",
       "billingType": "per_seat",
-      "monthlyPrice": 5.0,
+      "monthlyPrice": 4.0,
       "annualMonthlyPrice": 4.0,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "Audited open-source password manager with encrypted shared vaults.",
+      "summary": "Audited open-source password manager with encrypted shared vaults. Billed annually ($4/user/mo); monthly-only rate is not publicly listed.",
       "features": [
         "Unlimited shared collections",
         "Directory sync & event logs",
-        "Cross-platform apps & CLI"
+        "Annual billing only on public pricing page"
       ],
+      "officialUrl": "https://bitwarden.com/pricing/business/",
       "affiliateUrl": "https://example.com/partner/bitwarden-teams",
       "alternativeId": null,
       "alternativeReason": null
@@ -597,30 +620,31 @@
       "id": "mixpanel-growth",
       "category": "security-analytics",
       "name": "Mixpanel",
-      "planName": "Growth (Sample Tier)",
+      "planName": "Growth (3M events/mo)",
       "billingType": "flat",
-      "monthlyPrice": 140.0,
-      "annualMonthlyPrice": 112.0,
+      "monthlyPrice": 94.0,
+      "annualMonthlyPrice": 75.0,
       "baseMonthlyFee": 0,
       "baseAnnualMonthlyFee": 0,
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": false,
-      "summary": "Event-based product analytics for funnels, retention, and cohorts.",
+      "summary": "Event-based product analytics with unlimited seats. First 2M events/mo are free; pricing scales with event volume (modeled at 3M events/mo: ~$902/yr annual).",
       "features": [
-        "Funnels & retention reports",
-        "Custom cohort segmentation",
-        "Flat sample volume estimate"
+        "First 2M monthly events free",
+        "Funnels, retention & session replays",
+        "Scales by event volume (5M: $281/$225)"
       ],
+      "officialUrl": "https://mixpanel.com/pricing/",
       "affiliateUrl": "https://example.com/partner/mixpanel-growth",
       "alternativeId": "plausible-business",
-      "alternativeReason": "Simpler privacy-first analytics if you only need traffic, goals, and funnels."
+      "alternativeReason": "Lighter privacy-first option (10K pageviews/mo tier) if you only need web traffic, goals, and basic funnels—not 3M-event product analytics."
     },
     {
       "id": "plausible-business",
       "category": "security-analytics",
       "name": "Plausible Analytics",
-      "planName": "Business (Flat)",
+      "planName": "Business (10K pageviews)",
       "billingType": "flat",
       "monthlyPrice": 19.0,
       "annualMonthlyPrice": 15.83,
@@ -629,12 +653,13 @@
       "includedSeats": 0,
       "defaultSelected": false,
       "isRecommended": true,
-      "summary": "Lightweight, cookie-free analytics with clear dashboards and goal tracking.",
+      "summary": "Lightweight, cookie-free analytics priced by monthly pageviews (modeled at 10K pageviews: $190/yr annual; 100K is $39/mo).",
       "features": [
         "No cookie consent banner needed",
-        "Goal conversions & funnels",
-        "Flat price for unlimited seats"
+        "Up to 10 sites & 10 team members",
+        "Goal conversions, funnels & Stats API"
       ],
+      "officialUrl": "https://plausible.io/",
       "affiliateUrl": "https://example.com/partner/plausible-business",
       "alternativeId": null,
       "alternativeReason": null

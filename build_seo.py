@@ -131,8 +131,8 @@ def is_placeholder_url(raw_url: object) -> bool:
     parsed = urlparse(raw_url.strip())
     if parsed.scheme.lower() != "https" or not parsed.hostname:
         return True
-    host = parsed.hostname.lower()
-    return host == "example.com" or host.endswith(".example.com")
+    host = parsed.hostname.lower().rstrip(".")
+    return not host or host == "example.com" or host.endswith(".example.com")
 
 
 def resolve_tool_link(tool: dict) -> dict | None:
@@ -178,9 +178,8 @@ def calculate_tool_monthly_cost(tool: dict, billing_mode: str, seat_count: int) 
     annual_monthly_price = min(annual_monthly_price, monthly_price) if monthly_price > 0 else 0.0
 
     if btype == "flat":
-        return annual_monthly_price if billing_mode == "annual" else monthly_price
-
-    if btype == "tiered_base":
+        cost = annual_monthly_price if billing_mode == "annual" else monthly_price
+    elif btype == "tiered_base":
         base_monthly = max(0.0, float(tool.get("baseMonthlyFee", 0) or 0))
         base_annual = max(0.0, float(tool.get("baseAnnualMonthlyFee", 0) or 0))
         base_annual = min(base_annual, base_monthly) if base_monthly > 0 else 0.0
@@ -189,11 +188,16 @@ def calculate_tool_monthly_cost(tool: dict, billing_mode: str, seat_count: int) 
         base = base_annual if billing_mode == "annual" else base_monthly
         unit = annual_monthly_price if billing_mode == "annual" else monthly_price
         extra_seats = max(0, safe_seats - included_seats)
-        return base + extra_seats * unit
+        cost = base + extra_seats * unit
+    else:
+        # per_seat
+        unit = annual_monthly_price if billing_mode == "annual" else monthly_price
+        cost = safe_seats * unit
 
-    # per_seat
-    unit = annual_monthly_price if billing_mode == "annual" else monthly_price
-    return safe_seats * unit
+    cap = tool.get("maxMonthlyFee")
+    if isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap > 0:
+        cost = min(cost, float(cap))
+    return cost
 
 
 def format_money(amount: float, currency_symbol: str = "$", *, exact: bool = False) -> str:
@@ -232,21 +236,32 @@ def parse_lastmod(raw_value: object) -> str | None:
     return None
 
 
-def billing_model_label(tool: dict) -> str:
+def billing_model_label(tool: dict, sym: str = "$") -> str:
     btype = tool.get("billingType")
     if btype == "flat":
         return "Flat team price"
     if btype == "tiered_base":
         seats = int(tool.get("includedSeats", 0) or 0)
         return f"Base fee includes {seats} seats"
+    cap = tool.get("maxMonthlyFee")
+    if isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap > 0:
+        return f"Per seat (cap {format_price_short(float(cap), sym)}/mo)"
     return "Per seat"
 
 
 def price_summary_html(tool: dict, sym: str) -> str:
     btype = tool.get("billingType")
-    m_price = format_price_short(float(tool["monthlyPrice"]), sym)
-    a_price = format_price_short(float(tool["annualMonthlyPrice"]), sym)
+    monthly_num = float(tool["monthlyPrice"])
+    annual_num = float(tool["annualMonthlyPrice"])
+    m_price = format_price_short(monthly_num, sym)
+    a_price = format_price_short(annual_num, sym)
+    same_rate = abs(monthly_num - annual_num) < 1e-9
+    cap = tool.get("maxMonthlyFee")
+    has_cap = isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap > 0
+
     if btype == "flat":
+        if same_rate:
+            return f"<strong>{esc(a_price)}</strong> / mo flat"
         return f"<strong>{esc(a_price)}</strong> / mo billed annually ({esc(m_price)} / mo billed monthly)"
     if btype == "tiered_base":
         seats = int(tool.get("includedSeats", 0) or 0)
@@ -256,7 +271,12 @@ def price_summary_html(tool: dict, sym: str) -> str:
             f"<strong>{esc(b_a)}/mo base</strong> (includes {seats} seats) + {esc(a_price)}/extra seat annually "
             f"({esc(b_m)} base + {esc(m_price)}/extra seat monthly)"
         )
-    return f"<strong>{esc(a_price)}</strong> / seat / mo billed annually ({esc(m_price)} / seat / mo monthly)"
+    if same_rate:
+        if has_cap:
+            return f"<strong>{esc(a_price)}</strong> / seat / mo (capped at {esc(format_price_short(float(cap), sym))}/mo)"
+        return f"<strong>{esc(a_price)}</strong> / seat / mo (published annual/standard rate)"
+    cap_note = f", capped at {esc(format_price_short(float(cap), sym))}/mo" if has_cap else ""
+    return f"<strong>{esc(a_price)}</strong> / seat / mo billed annually ({esc(m_price)} / seat / mo monthly{cap_note})"
 
 
 def json_ld_script(payload: dict) -> str:
@@ -480,8 +500,8 @@ def render_pair_page(pair: dict, meta: dict, category: dict, same_cat_pairs: lis
         <p class="seo-eyebrow">Why teams consider switching</p>
         <p class="seo-reason">{esc(cur.get('alternativeReason', ''))}</p>
         <div class="seo-meta-row">
-          <span class="meta-pill">{esc(cur['name'])}: {esc(billing_model_label(cur))}</span>
-          <span class="meta-pill">{esc(alt['name'])}: {esc(billing_model_label(alt))}</span>
+          <span class="meta-pill">{esc(cur['name'])}: {esc(billing_model_label(cur, sym))}</span>
+          <span class="meta-pill">{esc(alt['name'])}: {esc(billing_model_label(alt, sym))}</span>
         </div>{placeholder_banner}
       </div>
       <div class="seo-card seo-card-accent">

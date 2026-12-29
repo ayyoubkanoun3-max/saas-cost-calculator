@@ -159,19 +159,37 @@ jobs:
                   if not isinstance(seats, int) or isinstance(seats, bool) or seats <= 0:
                       errors.append(f"Tool {tid}: tiered_base requires positive integer includedSeats")
 
+              if "maxMonthlyFee" in t and t["maxMonthlyFee"] is not None:
+                  cap = t["maxMonthlyFee"]
+                  if not is_num(cap) or cap <= 0:
+                      errors.append(f"Tool {tid}: maxMonthlyFee must be a positive finite number or null")
+
               url = t.get("affiliateUrl")
               if not is_nonempty_str(url):
                   errors.append(f"Tool {tid}: empty affiliateUrl")
               else:
-                  parsed = urlparse(url)
-                  if parsed.scheme != "https" or not parsed.netloc:
+                  parsed = urlparse(url.strip())
+                  host = (parsed.hostname or "").lower().rstrip(".")
+                  if parsed.scheme.lower() != "https" or not host:
                       errors.append(f"Tool {tid}: affiliateUrl must be valid https:// URL ({url})")
-                  elif parsed.netloc.lower() in ("example.com", "www.example.com"):
+                  elif host == "example.com" or host.endswith(".example.com"):
                       msg = f"Tool {tid}: placeholder URL detected ({url})"
                       if strict_urls:
                           errors.append(msg)
                       else:
                           warnings.append(msg)
+
+              if "officialUrl" in t and t["officialUrl"] is not None:
+                  off_url = t["officialUrl"]
+                  if not is_nonempty_str(off_url):
+                      errors.append(f"Tool {tid}: officialUrl must be a non-empty https:// URL or null")
+                  else:
+                      parsed_off = urlparse(off_url.strip())
+                      off_host = (parsed_off.hostname or "").lower().rstrip(".")
+                      if parsed_off.scheme.lower() != "https" or not off_host:
+                          errors.append(f"Tool {tid}: officialUrl must be a valid https:// URL ({off_url})")
+                      elif off_host == "example.com" or off_host.endswith(".example.com"):
+                          errors.append(f"Tool {tid}: officialUrl cannot be a placeholder example.com URL ({off_url})")
 
           # Cross references
           for t in tools:

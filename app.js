@@ -181,8 +181,8 @@
     try {
       const parsed = new URL(rawUrl.trim());
       if (parsed.protocol !== "https:" || !parsed.hostname) return null;
-      const host = parsed.hostname.toLowerCase();
-      if (host === "example.com" || host.endsWith(".example.com")) return null;
+      const host = parsed.hostname.toLowerCase().replace(/\.+$/, "");
+      if (!host || host === "example.com" || host.endsWith(".example.com")) return null;
       return parsed.href;
     } catch {
       return null;
@@ -347,6 +347,9 @@
           baseMonthlyFee,
           baseAnnualMonthlyFee: baseMonthlyFee > 0 ? Math.min(baseAnnualMonthlyFee, baseMonthlyFee) : 0,
           includedSeats: Math.max(0, Math.round(toSafeNonNegativeNumber(t.includedSeats, 0))),
+          maxMonthlyFee: (Number.isFinite(Number(t.maxMonthlyFee)) && Number(t.maxMonthlyFee) > 0)
+            ? Number(t.maxMonthlyFee)
+            : null,
           defaultSelected: Boolean(t.defaultSelected),
           isRecommended: Boolean(t.isRecommended),
           summary: typeof t.summary === "string" ? t.summary.trim() : "",
@@ -495,25 +498,32 @@
     const safeSeats = Math.max(0, seatCount);
     if (safeSeats === 0 && tool.billingType !== "flat") return 0;
 
+    let cost;
     if (tool.billingType === "flat") {
-      return billingMode === "annual" ? tool.annualMonthlyPrice : tool.monthlyPrice;
-    }
-
-    if (tool.billingType === "tiered_base") {
+      cost = billingMode === "annual" ? tool.annualMonthlyPrice : tool.monthlyPrice;
+    } else if (tool.billingType === "tiered_base") {
       const base = billingMode === "annual" ? tool.baseAnnualMonthlyFee : tool.baseMonthlyFee;
       const unit = billingMode === "annual" ? tool.annualMonthlyPrice : tool.monthlyPrice;
       const extraSeats = Math.max(0, safeSeats - tool.includedSeats);
-      return base + extraSeats * unit;
+      cost = base + extraSeats * unit;
+    } else {
+      // per_seat
+      const unit = billingMode === "annual" ? tool.annualMonthlyPrice : tool.monthlyPrice;
+      cost = safeSeats * unit;
     }
 
-    // per_seat
-    const unit = billingMode === "annual" ? tool.annualMonthlyPrice : tool.monthlyPrice;
-    return safeSeats * unit;
+    if (tool.maxMonthlyFee && Number.isFinite(tool.maxMonthlyFee) && tool.maxMonthlyFee > 0) {
+      cost = Math.min(cost, tool.maxMonthlyFee);
+    }
+    return cost;
   }
 
   function getBillingModelLabel(tool) {
     if (tool.billingType === "flat") return "Flat team price";
     if (tool.billingType === "tiered_base") return `Base + ${tool.includedSeats} seats`;
+    if (tool.maxMonthlyFee && Number.isFinite(tool.maxMonthlyFee) && tool.maxMonthlyFee > 0) {
+      return `Per seat (cap ${formatPriceShort(tool.maxMonthlyFee)}/mo)`;
+    }
     return "Per seat";
   }
 
