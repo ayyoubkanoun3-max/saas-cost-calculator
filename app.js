@@ -176,17 +176,36 @@
     return `${pct}%`;
   }
 
-  function sanitizeExternalUrl(rawUrl) {
+  function sanitizeLiveHttpsUrl(rawUrl) {
     if (typeof rawUrl !== "string" || !rawUrl.trim()) return null;
     try {
-      const parsed = new URL(rawUrl, window.location.href);
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-        return parsed.href;
-      }
-      return null;
+      const parsed = new URL(rawUrl.trim());
+      if (parsed.protocol !== "https:" || !parsed.hostname) return null;
+      const host = parsed.hostname.toLowerCase();
+      if (host === "example.com" || host.endsWith(".example.com")) return null;
+      return parsed.href;
     } catch {
       return null;
     }
+  }
+
+  function resolveToolLink(tool) {
+    if (!tool) return null;
+    if (tool.affiliateUrl) {
+      return {
+        url: tool.affiliateUrl,
+        rel: "sponsored noopener noreferrer",
+        kind: "affiliate"
+      };
+    }
+    if (tool.officialUrl) {
+      return {
+        url: tool.officialUrl,
+        rel: "noopener noreferrer",
+        kind: "official"
+      };
+    }
+    return null;
   }
 
   function toSafeNonNegativeNumber(value, fallback = 0) {
@@ -332,7 +351,8 @@
           isRecommended: Boolean(t.isRecommended),
           summary: typeof t.summary === "string" ? t.summary.trim() : "",
           features: Array.isArray(t.features) ? t.features.filter((f) => typeof f === "string").slice(0, 5) : [],
-          affiliateUrl: sanitizeExternalUrl(t.affiliateUrl),
+          affiliateUrl: sanitizeLiveHttpsUrl(t.affiliateUrl),
+          officialUrl: sanitizeLiveHttpsUrl(t.officialUrl),
           alternativeId: typeof t.alternativeId === "string" && t.alternativeId.trim() ? t.alternativeId.trim() : null,
           alternativeReason: typeof t.alternativeReason === "string" ? t.alternativeReason.trim() : ""
         };
@@ -1080,11 +1100,12 @@
       swapBtn.addEventListener("click", () => swapTool(rec.current.id, rec.alternative.id));
       actions.appendChild(swapBtn);
 
-      if (rec.alternative.affiliateUrl) {
+      const resolvedLink = resolveToolLink(rec.alternative);
+      if (resolvedLink) {
         const extLink = createEl("a", "btn btn-secondary btn-sm", `Explore ${rec.alternative.name} ↗`);
-        extLink.href = rec.alternative.affiliateUrl;
+        extLink.href = resolvedLink.url;
         extLink.target = "_blank";
-        extLink.rel = "sponsored noopener noreferrer";
+        extLink.rel = resolvedLink.rel;
         actions.appendChild(extLink);
       }
 

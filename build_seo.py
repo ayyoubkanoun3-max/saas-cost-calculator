@@ -129,8 +129,38 @@ def is_placeholder_url(raw_url: object) -> bool:
     if not isinstance(raw_url, str) or not raw_url.strip():
         return True
     parsed = urlparse(raw_url.strip())
-    host = (parsed.hostname or "").lower()
+    if parsed.scheme.lower() != "https" or not parsed.hostname:
+        return True
+    host = parsed.hostname.lower()
     return host == "example.com" or host.endswith(".example.com")
+
+
+def resolve_tool_link(tool: dict) -> dict | None:
+    """Resolve outbound link priority: valid affiliateUrl -> valid officialUrl.
+
+    Only live https:// URLs (non-example.com) are accepted.
+    """
+    affiliate_raw = tool.get("affiliateUrl")
+    if not is_placeholder_url(affiliate_raw):
+        return {
+            "url": urlparse(affiliate_raw.strip()).geturl(),
+            "rel": "sponsored noopener noreferrer",
+            "kind": "affiliate",
+        }
+
+    official_raw = tool.get("officialUrl")
+    if not is_placeholder_url(official_raw):
+        return {
+            "url": urlparse(official_raw.strip()).geturl(),
+            "rel": "noopener noreferrer",
+            "kind": "official",
+        }
+
+    return None
+
+
+def is_tool_ready(tool: dict) -> bool:
+    return resolve_tool_link(tool) is not None
 
 
 def calculate_tool_monthly_cost(tool: dict, billing_mode: str, seat_count: int) -> float:
@@ -275,13 +305,13 @@ def render_tool_panel(tool: dict, sym: str) -> str:
     badge_cls = "seo-tool-badge is-value" if tool.get("isRecommended") else "seo-tool-badge"
     badge_text = "Recommended value pick" if tool.get("isRecommended") else "Current benchmark"
     features_html = "\n".join(f"            <li>{esc(f)}</li>" for f in tool.get("features", []))
-    href = sanitize_url(tool.get("affiliateUrl"))
-    if href:
+    resolved_link = resolve_tool_link(tool)
+    if resolved_link:
         cta_cls = "btn btn-accent" if tool.get("isRecommended") else "btn btn-secondary"
         cta_label = f"View {tool['name']} plan"
         cta_html = (
-            f'<a href="{esc(href)}" class="{cta_cls}" target="_blank" '
-            f'rel="sponsored noopener noreferrer">{esc(cta_label)}</a>'
+            f'<a href="{esc(resolved_link["url"])}" class="{cta_cls}" target="_blank" '
+            f'rel="{esc(resolved_link["rel"])}">{esc(cta_label)}</a>'
         )
     else:
         cta_html = '<span class="seo-tool-badge">Link unavailable</span>'
@@ -335,7 +365,7 @@ def render_pair_page(pair: dict, meta: dict, category: dict, same_cat_pairs: lis
             f"Compare {cur_full} vs {alt_full} monthly and annual pricing across 1, 5, 10, 25, and 50 seats."
         )
 
-    robots = "noindex, nofollow" if pair["has_placeholder"] else None
+    robots = "noindex, nofollow" if pair["has_placeholder"] else "index, follow"
     breadcrumb_ld = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -373,7 +403,8 @@ def render_pair_page(pair: dict, meta: dict, category: dict, same_cat_pairs: lis
     if pair["has_placeholder"]:
         placeholder_banner = (
             '\n          <p class="seo-placeholder-note">'
-            "Draft preview: one or more external links use placeholder URLs, so this page is marked "
+            "Draft preview: one or both tools lack a live <code>https://</code> "
+            "<code>affiliateUrl</code> or <code>officialUrl</code>, so this page is marked "
             "<code>noindex, nofollow</code> until real links are configured."
             "</p>"
         )
@@ -522,7 +553,7 @@ def render_directory_page(
         f"Browse all {len(pairs)} side-by-side SaaS pricing and annual savings comparisons across "
         f"{len(categories)} software categories."
     )
-    robots = "noindex, nofollow" if noindex else None
+    robots = "noindex, nofollow" if noindex else "index, follow"
     breadcrumb_ld = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -561,8 +592,9 @@ def render_directory_page(
     if noindex:
         placeholder_banner = (
             '\n    <p class="seo-placeholder-note" style="margin-bottom:20px;">'
-            "Draft directory: comparison pages still use placeholder affiliate URLs and are marked "
-            "<code>noindex, nofollow</code> until real partner links replace <code>example.com</code>."
+            "Draft directory: comparison pairs do not yet have live <code>https://</code> "
+            "<code>affiliateUrl</code> or <code>officialUrl</code> values for both tools and are marked "
+            "<code>noindex, nofollow</code> until real links are configured."
             "</p>"
         )
 
@@ -727,7 +759,7 @@ def main() -> int:
             print(f"ERROR: Broken alternativeId '{alt_id}' on tool '{tool.get('id')}'", file=sys.stderr)
             return 1
         slug = f"{tool['id']}-vs-{alt['id']}"
-        has_placeholder = is_placeholder_url(tool.get("affiliateUrl")) or is_placeholder_url(alt.get("affiliateUrl"))
+        has_placeholder = not (is_tool_ready(tool) and is_tool_ready(alt))
 
         cur_a_10 = calculate_tool_monthly_cost(tool, "annual", BENCHMARK_SEATS) * 12
         alt_a_10 = calculate_tool_monthly_cost(alt, "annual", BENCHMARK_SEATS) * 12
@@ -759,7 +791,7 @@ def main() -> int:
         if pair["has_placeholder"]:
             placeholder_pairs += 1
             print(
-                f"WARNING: Placeholder affiliateUrl detected for pair '{pair['slug']}' -> emitting noindex, nofollow"
+                f"WARNING: Missing live https:// affiliateUrl/officialUrl for pair '{pair['slug']}' -> emitting noindex, nofollow"
             )
         cat = category_map.get(pair["category_id"], {"id": pair["category_id"], "name": pair["category_id"]})
         same_cat = [p for p in pairs if p["category_id"] == pair["category_id"] and p["slug"] != pair["slug"]]
@@ -791,10 +823,22 @@ def main() -> int:
     write_sitemap(out_dir / "sitemap.xml", indexable_urls, lastmod)
     write_robots(out_dir / "robots.txt")
 
+    link_counts = {"affiliate": 0, "official": 0, "pending": 0}
+    for tool in tools:
+        resolved = resolve_tool_link(tool)
+        if resolved:
+            link_counts[resolved["kind"]] += 1
+        else:
+            link_counts["pending"] += 1
+
     print(
         f"SEO build complete: {len(pairs)} comparison pages, "
         f"{placeholder_pairs} noindex placeholder pair(s), "
         f"{len(indexable_urls)} sitemap URL(s), output={out_dir}"
+    )
+    print(
+        f"Tool link audit: {link_counts['affiliate']} affiliate, "
+        f"{link_counts['official']} official, {link_counts['pending']} pending/placeholder"
     )
     return 0
 
